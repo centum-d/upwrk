@@ -1,0 +1,238 @@
+### Registration
+POST {{host}}/v1/register
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+    client.test('Registration', function () {
+        client.assert(response.status === 201);
+    })
+%}
+
+### Login
+POST {{host}}/v1/login
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+    client.test('Login', function () {
+        if (response.status === 200) {
+            client.global.set('access_token', response.body['access_token']);
+            client.global.set('refresh_token', response.body['refresh_token']);
+        }
+
+        client.assert(response.status === 200);
+    })
+%}
+
+### User Me
+GET {{host}}/v1/users/me
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+> {%
+    client.test('User Me', function () {
+        if (response.status === 200) {
+            client.global.set('uid', response.body['id']);
+        }
+
+        client.assert(response.status === 200);
+    })
+%}
+
+### User Info
+GET {{host}}/v1/users/{{uid}}
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+> {%
+    client.test('User Info', function () {
+        if (response.status === 200) {
+            client.global.set('uid', response.body['id']);
+        }
+
+        client.assert(response.status === 200);
+    })
+%}
+
+#### Create Workspace
+#POST {{host}}/v1/workspaces
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "Test Workspace"
+#}
+#
+#> {%
+#    client.test('Create Workspace', function () {
+#        if (response.status === 200) {
+#            client.global.set('wid', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+##### Workspace Info
+#GET {{host}}/v1/workspaces/{{wid}}
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#> {%
+#    client.test('Workspace Info', function () {
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+##### Update Workspace
+#PUT {{host}}/v1/workspaces/{{wid}}
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "New Workspace Name"
+#}
+#
+#> {%
+#    client.test('Workspace Update', function () {
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+#### Create Workspace Member
+#POST {{host}}/v1/workspaces/{{wid}}/members
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "John Doe"
+#}
+#
+#> {%
+#    client.test('Create Workspace Member', function () {
+#        if (response.status === 200) {
+#            client.global.set('wmi', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+#### Create Project
+#POST {{host}}/v1/workspaces/{{wid}}/projects
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "Test Project"
+#}
+#
+#> {%
+#    client.test('Create Project', function () {
+#        if (response.status === 200) {
+#            client.global.set('pid', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+##### Project Info
+#GET {{host}}/v1/workspaces/{{wid}}/projects/{{pid}}
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#> {%
+#    client.test('Project Info', function () {
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+##### Update Project
+#PUT {{host}}/v1/workspaces/{{wid}}/projects/{{pid}}
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "New Project Name"
+#}
+#
+#> {%
+#    client.test('Project Update', function () {
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+#### Create Project Member
+#POST {{host}}/v1/workspaces/{{wid}}/projects/{{pid}}/members
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "workspace_member_id": "{{wmi}}"
+#}
+#
+#> {%
+#    client.test('Create Project Member', function () {
+#        if (response.status === 200) {
+#            client.global.set('pmi', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+#### Create Instance
+#POST {{host}}/v1/workspaces/{{wid}}/projects/{{pid}}/instances
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "Hetzner",
+#  "host": "192.168.1.1",
+#  "port": 22,
+#  "ssh_user": "root",
+#  "ssh_password": "parole5"
+#}
+#
+#> {%
+#    client.test('Create Project Member', function () {
+#        if (response.status === 200) {
+#            client.global.set('iid', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
+#
+#### Create Secter
+#POST {{host}}/v1/workspaces/{{wid}}/projects/{{pid}}/instances/{{iid}}/secrets
+#Content-Type: application/json
+#Authorization: Bearer {{access_token}}
+#
+#{
+#  "name": "New Secret",
+#  "instance_id": "{{iid}}",
+#  "project_member_id": "{{pmi}}",
+#  "ssh_user": "root",
+#  "ssh_password": "parole5"
+#}
+#
+#> {%
+#    client.test('Create Secret', function () {
+#        if (response.status === 200) {
+#            client.global.set('pid', response.body['id']);
+#        }
+#
+#        client.assert(response.status === 200);
+#    })
+#%}
